@@ -168,6 +168,89 @@ jobs:
       - name: Logging stack configuration
         run: python -m pytest infra/tests/test_logging_stack.py -q
 
+  # intake (Go): unit tests with the race detector, on in-memory Redis and Pub/Sub. Its
+  # messages are checked against contracts/ and its fixtures read from fixtures/webhooks.
+  intake:
+    name: intake
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/intake
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: services/intake/go.mod
+          cache-dependency-path: services/intake/go.sum
+
+      - name: Formatted
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+
+      - run: go vet ./...
+
+      - run: go test -race ./...
+
+  # scorer (Python): the model-running code is the training notebook's and its libraries the training image's
+  # versions (checked), a tiny model in the saved format through the whole path with fakes for MLflow, Pub/Sub and
+  # the bucket, every published message checked against contracts/, and score_results on a real Postgres with the
+  # real migrations, as a riffle_app login (row-level security on).
+  scorer:
+    name: scorer
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.12-alpine
+        env:
+          POSTGRES_PASSWORD: pw
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: services/scorer
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - run: python -m pytest tests -q
+        env:
+          SCORER_TEST_DATABASE_URL: postgresql://postgres:pw@localhost:5432/postgres
+
+  # scorelog-writer (Python): batching and acknowledgement with fakes for Pub/Sub, KMS and the bucket, the
+  # encrypted file format and its flat columns, and tenant_keys on a real Postgres with the real migrations.
+  scorelog-writer:
+    name: scorelog-writer
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.12-alpine
+        env:
+          POSTGRES_PASSWORD: pw
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: services/scorelog-writer
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - run: python -m pytest tests -q
+        env:
+          WRITER_TEST_DATABASE_URL: postgresql://postgres:pw@localhost:5432/postgres
+
   # AIDev ingestion: its own job, as it is its own service. Offline only: a fake hub and the
   # committed inventory. The tests that talk to Hugging Face need RUN_NETWORK_TESTS=1 and are
   # not run here.
@@ -200,11 +283,18 @@ jobs:
       - run: terraform fmt -check -recursive
         working-directory: infra/terraform
 
+      # Every environment root under envs/. Modules are checked through the roots that use them.
       - run: terraform init -backend=false -input=false
-        working-directory: infra/terraform/store-vm
+        working-directory: infra/terraform/envs/staging
 
       - run: terraform validate
-        working-directory: infra/terraform/store-vm
+        working-directory: infra/terraform/envs/staging
+
+      - run: terraform init -backend=false -input=false
+        working-directory: infra/terraform/envs/staging-bootstrap
+
+      - run: terraform validate
+        working-directory: infra/terraform/envs/staging-bootstrap
 
   # The assignment data pipeline (pipelines/data_pipeline): acquire, validate, preprocess, features
   # and slices. It installs from the pipeline's own requirements.txt, so this job also proves that

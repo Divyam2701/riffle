@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: riffle-workers
+resources:
+  - job.yaml
+configMapGenerator:
+  # The SQL files of infra/db/migrations. Kustomize cannot glob, so a new migration is added
+  # here too. Reading outside this folder needs --load-restrictor LoadRestrictionsNone, which
+  # Argo CD is configured with (infra/terraform/envs/staging-bootstrap/values/argocd.yaml).
+  - name: db-migrations
+    files:
+      - ../../../db/migrations/20261125000001_tenants_repos_score_results.sql
+      - ../../../db/migrations/20261127000001_readonly_role.sql
+      - ../../../db/migrations/20261127000002_score_results_predictions.sql
+      - ../../../db/migrations/20261128000001_tenant_keys.sql
+      - ../../../db/migrations/20261129000001_mined_prs.sql
+  - name: db-grants
+    files:
+      - grants.sql

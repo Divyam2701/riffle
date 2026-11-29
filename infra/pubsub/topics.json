@@ -1,0 +1,105 @@
+{
+  "description": "Every Pub/Sub topic and subscription Riffle uses. Terraform (infra/terraform/modules/pubsub) reads this file, so adding a topic is a change here. Each subscription gets a dead-letter topic named <topic>-dead-letter and a hold subscription on it, so a message that failed max_delivery_attempts times is kept, not dropped.",
+  "dead_letter": {
+    "max_delivery_attempts": 5,
+    "hold_retention_days": 7
+  },
+  "topics": [
+    {
+      "name": "pr-events",
+      "about": "PrEvent from intake: one per pull request trigger",
+      "subscriptions": [
+        {
+          "name": "pr-miner-pr-events",
+          "consumer": "pr-miner",
+          "ack_deadline_seconds": 600,
+          "message_ordering": true,
+          "retry_backoff_seconds": [
+            10,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pr-features",
+      "about": "PrFeatures from the pr-miner: one PR as a mined_dataset row, the shape the model was trained on (ADR 0027)",
+      "subscriptions": [
+        {
+          "name": "scorer-pr-features",
+          "consumer": "scorer",
+          "ack_deadline_seconds": 60,
+          "message_ordering": true,
+          "retry_backoff_seconds": [
+            10,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "name": "score-results",
+      "about": "ScoreResult from the scorer, after it is committed to Postgres",
+      "subscriptions": [
+        {
+          "name": "app-score-results",
+          "consumer": "app",
+          "ack_deadline_seconds": 60,
+          "message_ordering": false,
+          "retry_backoff_seconds": [
+            10,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "name": "score-log",
+      "about": "One row per score with the features the scorer saw (ADR 0024); never on the scoring path",
+      "subscriptions": [
+        {
+          "name": "score-log-writer",
+          "consumer": "score-log writer",
+          "ack_deadline_seconds": 120,
+          "message_ordering": false,
+          "retry_backoff_seconds": [
+            10,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "name": "installation-events",
+      "about": "GitHub installation events from intake, for the tenant workflow (ADR 0025)",
+      "subscriptions": [
+        {
+          "name": "app-installation-events",
+          "consumer": "app",
+          "ack_deadline_seconds": 60,
+          "message_ordering": true,
+          "retry_backoff_seconds": [
+            10,
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "name": "outcome-events",
+      "about": "What happened to PRs after scoring (closed or merged, pushes to the default branch, check results), for the outcome labeler",
+      "subscriptions": [
+        {
+          "name": "outcome-labeler-outcome-events",
+          "consumer": "outcome labeler",
+          "ack_deadline_seconds": 60,
+          "message_ordering": true,
+          "retry_backoff_seconds": [
+            10,
+            600
+          ]
+        }
+      ]
+    }
+  ]
+}
