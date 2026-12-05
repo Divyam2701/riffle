@@ -1,34 +1,4 @@
-"""
-doctor.py — check (and help fix) the miner's environment.
-
-tui.py runs this on every launch, before the UI opens. It checks the OS, Python,
-git, the Python packages, the GitHub token, the LLM setup, the
-API-contract tools, and disk/RAM, then offers to fix what it can:
-
-  - missing Python packages / semgrep: pip-installs them (one prompt)
-  - GITHUB_TOKEN missing, a template placeholder, or rejected by GitHub:
-    asks for a token (hidden input), checks it, and saves it to .env
-    (mode 600 where the OS supports it)
-  - git / Node / Claude Code / API tools missing: shows the install command for
-    this OS and package manager and runs it only if you say yes
-
-Supported: Linux (Debian/Ubuntu and derivatives, Fedora/RHEL and derivatives,
-Arch, openSUSE, Alpine), macOS (Homebrew), Windows (winget, Scoop, Chocolatey)
-and WSL. Anything else still gets the checks, plus a manual install hint.
-
-The API-contract tools are required while "API contract diff" is on (the
-default); each one diffs one kind of spec: oasdiff (OpenAPI), buf (protobuf),
-graphql-inspector (GraphQL). A missing tool shows as a failure and is offered an
-install. It does not block launch, because the miner degrades on purpose (the
-column stays null, never a guess), but the TUI waits for Enter on it.
-
-    python doctor.py            # interactive check + fixes
-    python doctor.py --check    # report only, never prompts (exit 1 on problems)
-
-Non-interactive (no TTY) runs only report, in plain text. NO_COLOR=1 turns
-colour off. tui.py waits 5 s after the report before opening (RIFFLE_NO_WAIT=1 skips). RIFFLE_NO_DOCTOR=1 skips the doctor in tui.py; RIFFLE_NO_INSTALL=1
-makes it report without installing anything.
-"""
+"""Check (and help fix) the miner's environment: OS, Python, git, packages, GitHub token, LLM setup, tools, disk and RAM."""
 from __future__ import annotations
 
 import getpass
@@ -47,7 +17,6 @@ from dataclasses import dataclass
 from typing import Callable
 
 import deps
-import localstack
 from version import __version__
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -507,7 +476,7 @@ def _team_store_check() -> tuple[str, str, str, str | None]:
     r = sync.whoami(url, token)
     if r["ok"] and not os.path.isfile(os.path.join(os.path.dirname(ENV_PATH), ".join.json")):
         return ("Join token", WARN, f"{r['name']} works, but there is no saved join code, so the lead's settings are not applied "
-                                    f"on this PC. Paste the join code again (here, or in the TUI after Leave)", "join")
+                                    f"on this PC. Paste the join code again", "join")
     if r["ok"]:
         return ("Join token", OK, f"{r['name']} · split {r.get('split') or 'any'} · output is sent after each repo", None)
     return ("Join token", WARN, f"{r['why']}. The run still works and keeps everything locally; "
@@ -538,31 +507,8 @@ def _admin_token_check() -> tuple[str, str, str, str | None] | None:
         return None
     r = sync.whoami(url, token) if url else {"ok": False, "why": "needs RIFFLE_SYNC_URL"}
     if r.get("kind") == "admins":
-        return ("Admin token", OK, f"{r['name']} · can issue and revoke PC tokens (TUI Lead tools, F3)", None)
+        return ("Admin token", OK, f"{r['name']} · can issue and revoke PC tokens", None)
     return ("Admin token", WARN, r["why"] if not r.get("kind") else f"that is a {str(r['kind']).rstrip('s')} token, not an admin token", None)
-
-
-def _local_stack_checks() -> list[tuple[str, str, str, str | None]]:
-    """Run tracking on this PC (localstack.py, ADR 0017): Docker, then the store, Grafana/Loki and Airflow.
-    Optional, so a problem is a warning. The fix starts everything and turns tracking on for the TUI."""
-    ok, why = localstack.docker_status()
-    if not ok:
-        return [("Docker", WARN, f"{why}: needed only to watch a run in Loki and Airflow", None)]
-    out = [("Docker", OK, "compose and the daemon answer", None)]
-    st = localstack.status()
-    on = localstack.enabled()
-    names = {"store": ("Local store", localstack.STORE_URL), "grafana": ("Grafana + Loki", localstack.GRAFANA_URL),
-             "airflow": ("Airflow", localstack.AIRFLOW_URL)}
-    for key, (label, url) in names.items():
-        if st[key]:
-            out.append((label, OK, f"up at {url}", None))
-        else:
-            out.append((label, WARN, f"not running at {url}"
-                        + ("" if on else "; the TUI starts it when 'Track this run' is ticked"), "local_stack"))
-    out.append(("Run tracking", OK if on else WARN,
-                "on: the TUI starts the stack for each run; a joined PC still reports to the team store, with a copy to the local one"
-                if on else "off (RIFFLE_LOCAL_STACK is not 1): runs go where .env says", None if on else "local_stack"))
-    return out
 
 
 def run_checks(plat: Platform | None = None) -> list[Result]:
@@ -635,9 +581,6 @@ def run_checks(plat: Platform | None = None) -> list[Result]:
         if chk:
             add(chk[0], chk[1], chk[2], fix=chk[3], group="Credentials")
 
-    for chk in _local_stack_checks():
-        add(chk[0], chk[1], chk[2], fix=chk[3], group="Run tracking (Loki + Airflow)")
-
     backend = _env("LLM_BACKEND") or "claude_cli"
     if backend == "claude_cli":
         ver = _tool_version("claude", "--version")
@@ -689,7 +632,7 @@ def _fix_pip(plat: Platform) -> None:
     if os.getenv("RIFFLE_NO_INSTALL"):
         print("  RIFFLE_NO_INSTALL is set; skipping install.")
         return
-    deps.ensure(require_textual=False)
+    deps.ensure(strict=False)
 
 
 def _fix_token(plat: Platform) -> None:
@@ -747,12 +690,12 @@ def _fix_join(plat: Platform) -> None:
             return
         os.environ["RIFFLE_SYNC_URL"], os.environ["RIFFLE_SYNC_TOKEN"] = doc["u"], doc["t"]
         print(f"  {_sym(OK)} joined as {r['name']} (PC {doc['k']} of {doc['n']}) · saved to {ENV_PATH}")
-        print(f"  Run this, exactly: {join.command(doc)}   (or open the TUI: it fills the form from the code)")
+        print(f"  Run this, exactly: {join.command(doc)}")
         return
 
 
 def _fix_read(plat: Platform) -> None:
-    """Save a read token so the TUI can copy it and open the store's pages."""
+    """Save a read token for the store's pages."""
     import sync
     url = _env("RIFFLE_SYNC_URL")
     if not url:
@@ -771,8 +714,7 @@ def _fix_read(plat: Platform) -> None:
             print(f"  {_sym(FAIL)} {why}; try again.")
             continue
         _set_env_value("RIFFLE_READ_TOKEN", tok)
-        print(f"  {_sym(OK)} read token for {r['name']} saved to {ENV_PATH}. Open {url} and paste it to sign in "
-              f"(in the TUI: F4 copies it and opens the page).")
+        print(f"  {_sym(OK)} read token for {r['name']} saved to {ENV_PATH}. Open {url} and paste it to sign in.")
         return
 
 
@@ -844,20 +786,6 @@ def _fix_longpaths(plat: Platform) -> None:
     print("  Set git config --global core.longpaths true")
 
 
-def _fix_local_stack(plat: Platform) -> None:
-    try:
-        ok = localstack.ensure_up(say=lambda m: print("  " + m))
-    except Exception as e:                                  # noqa: BLE001  (a fix that fails must not stop the doctor)
-        print(f"  {_sym(FAIL)} could not start it: {type(e).__name__}: {e}")
-        return
-    if ok:
-        _set_env_value("RIFFLE_LOCAL_STACK", "1")
-        print(f"  {_sym(OK)} tracking is on: Start in the TUI now opens {localstack.GRAFANA_URL} "
-              f"and {localstack.AIRFLOW_URL} data for the run")
-    else:
-        print(f"  {_sym(WARN)} not started; see the lines above")
-
-
 FIXERS: dict[str, tuple[str, Callable[[Platform], None]]] = {
     "venv": ("Install the Python venv module now?", _fix_venv),
     "pip": ("Install the missing Python packages now?", _fix_pip),
@@ -870,55 +798,10 @@ FIXERS: dict[str, tuple[str, Callable[[Platform], None]]] = {
     "claude": ("Install Claude Code (for LLM flags) now?", lambda p: _fix_system("claude", p)),
     "api_tools": ("Install the missing API-contract tools now?", _fix_api_tools),
     "longpaths": ("Enable git long paths now?", _fix_longpaths),
-    "local_stack": ("Start the local Loki + Airflow stack and turn run tracking on? (first time builds images, minutes)",
-                    _fix_local_stack),
 }
 
 
 # ---------------------------------------------------------------------- main
-def countdown(seconds: int = 5) -> bool:
-    """Pause before the TUI opens so the report can be read. Enter opens now.
-    Returns False if cancelled with Ctrl+C. Skipped (True) without a terminal."""
-    if not (sys.stdin.isatty() and sys.stdout.isatty()) or os.getenv("RIFFLE_NO_WAIT"):
-        return True
-    try:
-        for left in range(seconds, 0, -1):
-            sys.stdout.write(f"\r  {_c('Opening the miner TUI in', 'dim')} {_c(str(left), 'bold')}"
-                             f"{_c('s…  (Enter: now, Ctrl+C: cancel)', 'dim')}   ")
-            sys.stdout.flush()
-            if _key_pressed(1.0):
-                break
-        sys.stdout.write("\r" + " " * 70 + "\r")
-        return True
-    except KeyboardInterrupt:
-        sys.stdout.write("\n")
-        return False
-
-
-def _key_pressed(timeout: float) -> bool:
-    """Wait up to `timeout` s; True if the user pressed Enter (a key on Windows)."""
-    if os.name == "nt":
-        import msvcrt
-        import time
-        end = time.monotonic() + timeout
-        while time.monotonic() < end:
-            if msvcrt.kbhit():
-                msvcrt.getwch()
-                return True
-            time.sleep(0.05)
-        return False
-    import select
-    try:
-        ready, _, _ = select.select([sys.stdin], [], [], timeout)
-    except (OSError, ValueError):
-        import time
-        time.sleep(timeout)
-        return False
-    if ready:
-        sys.stdin.readline()
-    return bool(ready)
-
-
 def _safe_checks(plat: Platform) -> list[Result]:
     """run_checks that never takes the launcher down: a bug here becomes a warning."""
     try:
@@ -936,7 +819,7 @@ def auto_update(root: str | None = None, version_file: str | None = None, reexec
     Pulling and restarting runs new code the user has not reviewed, so it is opt-in: by default this only fetches
     origin/main and reports (return "available"). With RIFFLE_AUTO_UPDATE=1 every PC mines with the same miner version.
 
-    Runs once per launch (the TUI, `doctor.py` and `build_dataset.py` all call it; RIFFLE_UPDATE_CHECKED stops a child
+    Runs once per launch (`doctor.py` and `build_dataset.py` both call it; RIFFLE_UPDATE_CHECKED stops a child
     process from checking again). It fetches origin/main and fast-forwards, and only when that is safe: on `main`, no
     uncommitted changes to tracked files, and the checkout is simply behind. Anything else is reported, never forced, so
     nobody's work is touched. After an update it restarts the program once (RIFFLE_NO_AUTO_UPDATE=1 turns all of this off).
@@ -994,8 +877,7 @@ def auto_update(root: str | None = None, version_file: str | None = None, reexec
 
 def run(interactive: bool | None = None) -> tuple[bool, list[Result]]:
     """Check, offer fixes, re-check. Returns (usable, final results); usable is
-    False if a required check still fails (tui.py then exits instead of opening
-    a broken UI)."""
+    False if a required check still fails."""
     if interactive is None:
         interactive = sys.stdin.isatty() and sys.stdout.isatty()
     auto_update()                                              # first: everything below should check the newest miner
@@ -1034,13 +916,13 @@ def run(interactive: bool | None = None) -> tuple[bool, list[Result]]:
         print("Ready (warnings above are optional features).")
     else:
         print(_c("All good.", "green", "bold"))
-    # only these make the miner/TUI unusable; a missing token or LLM still runs
+    # only these make the miner unusable; a missing token or LLM still runs
     blocking = {"Python", "Environment", "git", "Python packages"}
     return not any(r.name in blocking for r in failed), results
 
 
 if __name__ == "__main__":
-    deps.use_project_venv()          # check the environment the TUI will really use
+    deps.use_project_venv()          # check the environment the miner will really use
     check_only = "--check" in sys.argv[1:]
     usable, final = run(interactive=False if check_only else None)
     if check_only:      # strict: any failure (token too) is a non-zero exit

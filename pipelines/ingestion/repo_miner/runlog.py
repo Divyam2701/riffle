@@ -1,28 +1,4 @@
-"""
-runlog.py — the granular run trace.
-
-The plain run log (logs/run-*.log) stays the readable summary. This module adds
-a second, structured record next to it: one JSON object per line in
-logs/run-*.trace.jsonl, so a slow or stalled run can be explained afterwards
-with jq instead of guessed at.
-
-  {"t": "2026-10-19T23:00:50.123Z", "lvl": "INFO", "stage": "pr", "msg": "done",
-   "repo": "vitejs/vite", "pr": 22998, "dur_s": 42.0, "stages": {...}, ...}
-
-Levels (RIFFLE_LOG_LEVEL / --log-level, default INFO):
-  DEBUG  every git call, GitHub request and LLM call, and each mine_pr stage
-  INFO   run and repo stages with durations, one line per PR with its time
-         broken down by stage, quota waits, heartbeats
-  WARN   retries, rate-limit waits, slow calls, slow PRs, stalls
-  ERROR  failures
-WARN and ERROR are also echoed to stderr, so they reach the run log too.
-
-RIFFLE_TRACE names the file; unset, nothing is written (plain CLI runs and
-tests are unaffected) and the per-call cost is a timer and a dict update.
-Thread-safe; each line is flushed so a reader tailing the file never sees a
-partial event. Stage totals per PR are inclusive: a span nested in another
-(quota_wait inside llm) counts in both.
-"""
+"""Structured run trace: one JSON object per line in logs/run-*.trace.jsonl (RIFFLE_TRACE, RIFFLE_LOG_LEVEL)."""
 from __future__ import annotations
 
 import contextlib
@@ -43,7 +19,7 @@ STALL_S = 300.0
 
 
 def honour_sigint() -> None:
-    """Stop is SIGINT (the TUI's Stop, ctrl+c, `kill -INT`). A miner started in the background of a non-interactive
+    """Stop is SIGINT (ctrl+c, `kill -INT`). A miner started in the background of a non-interactive
     shell (`cmd &`, or nohup in a script) inherits SIGINT as ignored, and Python then never installs its KeyboardInterrupt
     handler, so Stop would do nothing. Put the handler back. A miner that was started normally is untouched."""
     import signal
@@ -64,7 +40,7 @@ def _env_float(name: str, default: float, low: float = 1.0, high: float = 86400.
     return v if low <= v <= high else default
 
 
-HEARTBEAT_S = _env_float("RIFFLE_HEARTBEAT_S", 120.0)   # a watched run (tui.py "Track this run") sets 10
+HEARTBEAT_S = _env_float("RIFFLE_HEARTBEAT_S", 120.0)   # a watched run sets 10
 
 _LOCK = threading.Lock()
 _FH = None

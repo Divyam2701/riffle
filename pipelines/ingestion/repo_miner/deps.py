@@ -1,17 +1,4 @@
-"""
-deps.py — install the miner's Python dependencies on first run.
-
-tui.py calls ensure() before importing textual, so `python tui.py` on a fresh
-machine installs what it needs. Python packages are pip-installed (with
---user outside a virtualenv); tools pip can't provide (git, claude) are only
-checked and reported. Set RIFFLE_NO_INSTALL=1 to skip installing.
-
-Externally managed Pythons (Ubuntu/Debian 23.04+, PEP 668) refuse
-`pip install --user`. There the packages go into a private virtualenv at
-repo_miner/.venv instead, created on first need; every later launch re-runs
-itself inside it (child miners inherit it through sys.executable), so nothing
-is installed system-wide and no flags like --break-system-packages are used.
-"""
+"""Install the miner's Python dependencies on first run (RIFFLE_NO_INSTALL=1 skips)."""
 from __future__ import annotations
 
 import importlib
@@ -31,12 +18,10 @@ VENV_DIR = os.path.join(HERE, ".venv")
 # major version, so a fresh install cannot pick up a release with breaking changes (semgrep and
 # lizard change what the findings columns mean). Raise a bound after testing against the new major.
 PY_PACKAGES = {
-    "textual": "textual>=8.0,<9",
     "pandas": "pandas>=2.0,<4",
     "pyarrow": "pyarrow>=14.0,<26",
     "lizard": "lizard>=1.17,<2",
-    "psutil": "psutil>=5.9,<8",           # TUI RAM/CPU readout
-    "segno": "segno>=1.6,<2",             # TUI QR code for the web view (pure Python)
+    "psutil": "psutil>=5.9,<8",           # memory readout off Linux
 }
 # CLI tools pip can install -> pip spec
 PIP_CLIS = {"semgrep": "semgrep>=1.0,<2"}
@@ -176,7 +161,7 @@ def extend_path() -> list[str]:
     return added
 
 
-def ensure(require_textual: bool = True) -> None:
+def ensure(strict: bool = True) -> None:
     use_project_venv()
     need = missing()
     if need and not os.getenv("RIFFLE_NO_INSTALL") and not in_venv() and externally_managed():
@@ -187,7 +172,7 @@ def ensure(require_textual: bool = True) -> None:
             print(f"[deps] could not create the virtualenv: {err.splitlines()[-1] if err else 'unknown error'}\n"
                   f"[deps] install the venv module, then run again:  {venv_package_hint()}",
                   file=sys.stderr, flush=True)
-            if require_textual:
+            if strict:
                 sys.exit(1)
             return
         rc = subprocess.run([venv_python(), "-m", "pip", "install", "--upgrade", "pip", "-q"]).returncode
@@ -209,8 +194,6 @@ def ensure(require_textual: bool = True) -> None:
     for exe, how in SYSTEM_CLIS.items():
         if shutil.which(exe) is None:
             print(f"[deps] '{exe}' not found on PATH: {how}", file=sys.stderr)
-    if require_textual and importlib.util.find_spec("textual") is None:
-        sys.exit("[deps] textual is required for the TUI: pip install textual")
 
 
 if __name__ == "__main__":
