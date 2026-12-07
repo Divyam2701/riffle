@@ -31,7 +31,7 @@ spec:
             app.kubernetes.io/name: tenant-purge
             app.kubernetes.io/part-of: riffle
         spec:
-          serviceAccountName: tenant-purge # Google account riffle-__ENVIRONMENT__-tenant-purge
+          serviceAccountName: tenant-purge # Google account riffle-staging-tenant-purge
           automountServiceAccountToken: false
           priorityClassName: riffle-workers
           restartPolicy: Never
@@ -73,7 +73,7 @@ spec:
                 - configMapRef: { name: riffle-platform-settings } # BUCKET_SCORE_LOG, BUCKET_SNAPSHOTS
               env:
                 - name: RIFFLE_DB_DSN
-                  value: host=127.0.0.1 port=5432 dbname=riffle user=riffle-__ENVIRONMENT__-tenant-purge@__GCP_PROJECT__.iam sslmode=disable
+                  value: host=127.0.0.1 port=5432 dbname=riffle user=riffle-staging-tenant-purge@mlops-511200.iam sslmode=disable
                 - { name: MLFLOW_TRACKING_URI, value: "http://mlflow.riffle-ml.svc:5000" }
               securityContext:
                 allowPrivilegeEscalation: false

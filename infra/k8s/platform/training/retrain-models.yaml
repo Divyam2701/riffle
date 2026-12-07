@@ -34,7 +34,7 @@ spec:
             app.kubernetes.io/name: trainer
             app.kubernetes.io/part-of: riffle
         spec:
-          serviceAccountName: trainer # Google account riffle-__ENVIRONMENT__-trainer
+          serviceAccountName: trainer # Google account riffle-staging-trainer
           automountServiceAccountToken: false
           priorityClassName: riffle-batch
           restartPolicy: Never
@@ -76,7 +76,7 @@ spec:
               args: [--apply]
               env:
                 - name: RIFFLE_DB_DSN
-                  value: host=127.0.0.1 port=5432 dbname=riffle user=riffle-__ENVIRONMENT__-trainer@__GCP_PROJECT__.iam sslmode=disable
+                  value: host=127.0.0.1 port=5432 dbname=riffle user=riffle-staging-trainer@mlops-511200.iam sslmode=disable
                 - { name: RIFFLE_DB_TABLE, value: mined_prs }
                 - { name: RIFFLE_HISTORY_DAYS, value: "365" }
                 - { name: RIFFLE_RETRAIN_ROWS, value: "20000" }

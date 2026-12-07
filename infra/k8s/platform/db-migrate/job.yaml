@@ -14,7 +14,7 @@ spec:
         app.kubernetes.io/name: db-migrate
         app.kubernetes.io/part-of: riffle
     spec:
-      serviceAccountName: db-migrate # Google account riffle-__ENVIRONMENT__-db-migrate (cloudsqlsuperuser)
+      serviceAccountName: db-migrate # Google account riffle-staging-db-migrate (cloudsqlsuperuser)
       priorityClassName: riffle-workers
       restartPolicy: Never
       initContainers:
@@ -39,7 +39,7 @@ spec:
           args: [--migrations-dir, /db/migrations, --no-dump-schema, --wait, --wait-timeout, 2m, up]
           env:
             - name: DATABASE_URL
-              value: postgres://riffle-__ENVIRONMENT__-db-migrate%40__GCP_PROJECT__.iam@127.0.0.1:5432/riffle?sslmode=disable
+              value: postgres://riffle-staging-db-migrate%40mlops-511200.iam@127.0.0.1:5432/riffle?sslmode=disable
           volumeMounts:
             - { name: migrations, mountPath: /db/migrations, readOnly: true }
           resources:
@@ -49,7 +49,7 @@ spec:
           image: postgres:17.12-alpine
           command: [psql]
           args:
-            - host=127.0.0.1 port=5432 dbname=riffle sslmode=disable user=riffle-__ENVIRONMENT__-db-migrate@__GCP_PROJECT__.iam
+            - host=127.0.0.1 port=5432 dbname=riffle sslmode=disable user=riffle-staging-db-migrate@mlops-511200.iam
             - --set=ON_ERROR_STOP=1
             - --file=/grants/grants.sql
           volumeMounts:

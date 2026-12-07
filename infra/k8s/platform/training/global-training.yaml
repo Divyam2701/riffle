@@ -11,7 +11,7 @@ spec:
   timeZone: Etc/UTC
   # Unsuspend once a data release is at gs://$BUCKET_SNAPSHOTS/releases/dataset_merged.parquet.
   # ./setup.sh cloud does both when given a dataset (DATASET_FILE), and trains the first model right away.
-  suspend: true
+  suspend: false
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 3
@@ -41,7 +41,7 @@ spec:
             app.kubernetes.io/name: trainer
             app.kubernetes.io/part-of: riffle
         spec:
-          serviceAccountName: trainer # Google account riffle-__ENVIRONMENT__-trainer
+          serviceAccountName: trainer # Google account riffle-staging-trainer
           automountServiceAccountToken: false
           priorityClassName: riffle-batch
           restartPolicy: Never

@@ -108,7 +108,7 @@ spec:
             {{- if .Values.errorTracking.enabled }}
             # Optional error tracking (infra/README.md, "Error tracking"): off unless the secret exists.
             - name: SENTRY_ENVIRONMENT
-              value: __ENVIRONMENT__
+              value: staging
             - name: SENTRY_DSN
               valueFrom:
                 secretKeyRef:
@@ -122,7 +122,7 @@ spec:
             - name: DB_PORT
               value: "5432"
             - name: DB_USER
-              value: riffle-__ENVIRONMENT__-{{ include "riffle.serviceAccount" . }}@__GCP_PROJECT__.iam
+              value: riffle-staging-{{ include "riffle.serviceAccount" . }}@mlops-511200.iam
             {{- end }}
             {{- range $k, $v := .Values.env }}
             - name: {{ $k }}

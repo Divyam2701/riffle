@@ -10,7 +10,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: __REPO_URL__
+    repoURL: https://github.com/Divyam2701/riffle.git
     targetRevision: main
     path: infra/k8s/charts/riffle-service
     helm:
@@ -18,8 +18,8 @@ spec:
       valuesObject:
         name: explainer
         image:
-          repository: __IMAGE_REGISTRY__/explainer
-          tag: __IMAGE_TAG__
+          repository: us-east4-docker.pkg.dev/mlops-511200/riffle-staging/explainer
+          tag: sha-2c2efbf6bff0
         priorityClassName: riffle-serving
         port: 8080
         metricsPort: 9090
@@ -33,14 +33,14 @@ spec:
         pdb:
           enabled: false
         env:
-          LLM_ENABLED: '__LLM_ENABLED__'
-          LLM_PROVIDER: __LLM_PROVIDER__
-          LLM_BASE_URL: '__LLM_BASE_URL__'
-          LLM_MODEL: '__LLM_MODEL__'
-          LLM_FALLBACK_MODELS: '__LLM_FALLBACK_MODELS__'
+          LLM_ENABLED: 'true'
+          LLM_PROVIDER: openai_compatible
+          LLM_BASE_URL: 'https://generativelanguage.googleapis.com/v1beta/openai/'
+          LLM_MODEL: 'gemini-3.5-flash'
+          LLM_FALLBACK_MODELS: 'gemini-3.5-flash-lite'
           LLM_TIMEOUT_SECONDS: '60'
           LLM_MAX_CALLS_PER_HOUR: '60'
-          GITHUB_APP_ID: '__GITHUB_APP_ID__'
+          GITHUB_APP_ID: '6105243'
         resources:
           requests:
             cpu: 25m

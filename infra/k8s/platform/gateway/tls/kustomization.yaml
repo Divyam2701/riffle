@@ -10,7 +10,7 @@ patches:
       - op: add
         path: /metadata/annotations
         value:
-          networking.gke.io/certmap: __CERTMAP_NAME__
+          networking.gke.io/certmap: riffle-staging-certmap
       - op: add
         path: /spec/listeners/-
         value:

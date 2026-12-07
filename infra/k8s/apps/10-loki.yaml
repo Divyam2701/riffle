@@ -24,9 +24,9 @@ spec:
           storage:
             type: gcs
             bucketNames:
-              chunks: __GCP_PROJECT__-__ENVIRONMENT__-loki
-              ruler: __GCP_PROJECT__-__ENVIRONMENT__-loki
-              admin: __GCP_PROJECT__-__ENVIRONMENT__-loki
+              chunks: mlops-511200-staging-loki
+              ruler: mlops-511200-staging-loki
+              admin: mlops-511200-staging-loki
           schemaConfig:
             configs:
             - from: '2026-01-01'
@@ -48,7 +48,7 @@ spec:
           create: true
           name: loki
           annotations:
-            iam.gke.io/gcp-service-account: riffle-__ENVIRONMENT__-loki@__GCP_PROJECT__.iam.gserviceaccount.com
+            iam.gke.io/gcp-service-account: riffle-staging-loki@mlops-511200.iam.gserviceaccount.com
         singleBinary:
           replicas: 1
           # Empty string, not null: Argo CD drops nulls and the chart default anti-affinity (refused by Autopilot) comes back.

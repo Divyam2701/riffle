@@ -4,5 +4,5 @@ resources:
   - repo-backfill.yaml
 images:
   - name: pr-miner
-    newName: __IMAGE_REGISTRY__/pr-miner
-    newTag: __IMAGE_TAG__
+    newName: us-east4-docker.pkg.dev/mlops-511200/riffle-staging/pr-miner
+    newTag: sha-2c2efbf6bff0

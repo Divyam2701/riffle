@@ -7,7 +7,7 @@ spec:
   gatewayClassName: gke-l7-global-external-managed
   addresses:
     - type: NamedAddress
-      value: riffle-__ENVIRONMENT__-ingress
+      value: riffle-staging-ingress
   listeners:
     - name: http
       protocol: HTTP

@@ -19,7 +19,7 @@ spec:
         podIdentity:
           gcp:
             enabled: true
-            gcpIAMServiceAccount: riffle-__ENVIRONMENT__-keda@__GCP_PROJECT__.iam.gserviceaccount.com
+            gcpIAMServiceAccount: riffle-staging-keda@mlops-511200.iam.gserviceaccount.com
         resources:
           operator:
             requests:

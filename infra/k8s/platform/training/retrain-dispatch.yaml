@@ -28,7 +28,7 @@ spec:
             app.kubernetes.io/name: retrain-dispatch
             app.kubernetes.io/part-of: riffle
         spec:
-          serviceAccountName: trainer # Google account riffle-__ENVIRONMENT__-trainer: its Postgres login
+          serviceAccountName: trainer # Google account riffle-staging-trainer: its Postgres login
           automountServiceAccountToken: true # the Kubernetes API token for the Role below; only this pod
           priorityClassName: riffle-batch
           restartPolicy: Never
@@ -71,7 +71,7 @@ spec:
               command: [python, -m, riffle_trainer.dispatch]
               env:
                 - name: RIFFLE_DB_DSN
-                  value: host=127.0.0.1 port=5432 dbname=riffle user=riffle-__ENVIRONMENT__-trainer@__GCP_PROJECT__.iam sslmode=disable
+                  value: host=127.0.0.1 port=5432 dbname=riffle user=riffle-staging-trainer@mlops-511200.iam sslmode=disable
                 - { name: RIFFLE_DB_RETRIES, value: "3" }
                 - { name: HOME, value: /tmp }
               securityContext:

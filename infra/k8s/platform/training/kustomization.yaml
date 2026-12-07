@@ -9,8 +9,8 @@ resources:
   - retrain-dispatch.yaml
 images:
   - name: outcome-training
-    newName: __IMAGE_REGISTRY__/outcome-training
-    newTag: __IMAGE_TAG__
+    newName: us-east4-docker.pkg.dev/mlops-511200/riffle-staging/outcome-training
+    newTag: sha-2c2efbf6bff0
   - name: outcome-trainer
-    newName: __IMAGE_REGISTRY__/outcome-trainer
-    newTag: __IMAGE_TAG__
+    newName: us-east4-docker.pkg.dev/mlops-511200/riffle-staging/outcome-trainer
+    newTag: sha-2c2efbf6bff0

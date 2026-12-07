@@ -10,7 +10,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: __REPO_URL__
+    repoURL: https://github.com/Divyam2701/riffle.git
     targetRevision: main
     path: infra/k8s/charts/riffle-service
     helm:
@@ -18,8 +18,8 @@ spec:
       valuesObject:
         name: intake
         image:
-          repository: __IMAGE_REGISTRY__/intake
-          tag: __IMAGE_TAG__
+          repository: us-east4-docker.pkg.dev/mlops-511200/riffle-staging/intake
+          tag: sha-2c2efbf6bff0
         # Distroless names its user (nonroot); runAsNonRoot needs the number.
         runAsUser: 65532
         priorityClassName: riffle-serving

@@ -5,7 +5,7 @@ metadata:
   namespace: riffle-serving
 spec:
   default:
-    securityPolicy: riffle-__ENVIRONMENT__-edge
+    securityPolicy: riffle-staging-edge
     timeoutSec: 15 # longer than intake's own 8 s request deadline
   targetRef:
     group: ""
@@ -19,7 +19,7 @@ metadata:
   namespace: riffle-serving
 spec:
   default:
-    securityPolicy: riffle-__ENVIRONMENT__-edge
+    securityPolicy: riffle-staging-edge
     timeoutSec: 150
   targetRef:
     group: ""

@@ -8,7 +8,7 @@ metadata:
     app.kubernetes.io/part-of: riffle
 spec:
   entrypoint: backfill
-  serviceAccountName: tenant-workflow # Google account riffle-__ENVIRONMENT__-tenant-workflow
+  serviceAccountName: tenant-workflow # Google account riffle-staging-tenant-workflow
   activeDeadlineSeconds: 21600 # 6 h for the workflow, retries included
   synchronization:
     mutexes:
@@ -71,8 +71,8 @@ spec:
       - secretRef: { name: tenant-workflow-secrets }     # GITHUB_APP_PRIVATE_KEY
       env:
       - name: RIFFLE_DB_DSN
-        value: host=127.0.0.1 port=5432 dbname=riffle user=riffle-__ENVIRONMENT__-tenant-workflow@__GCP_PROJECT__.iam sslmode=disable
-      - { name: GITHUB_APP_ID, value: "__GITHUB_APP_ID__" }
+        value: host=127.0.0.1 port=5432 dbname=riffle user=riffle-staging-tenant-workflow@mlops-511200.iam sslmode=disable
+      - { name: GITHUB_APP_ID, value: "6105243" }
       - { name: CACHE_DIR, value: /tmp/pr-miner }
       - { name: MINER_GIT_WORKERS, value: "2" }
       - { name: BACKFILL_DAYS, value: "90" }
