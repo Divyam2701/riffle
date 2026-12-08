@@ -1,0 +1,13 @@
+# HDD for volumes that only hold scratch or a WAL (Loki, Tempo): it counts against DISKS_TOTAL_GB, not the regional
+# SSD quota that node boot disks use. WaitForFirstConsumer creates the disk in the zone the pod is scheduled to;
+# GKE's built-in "standard" class binds at once in a random zone, which can leave the pod with no node in that zone.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: riffle-hdd
+provisioner: pd.csi.storage.gke.io
+parameters:
+  type: pd-standard
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Delete
+allowVolumeExpansion: true

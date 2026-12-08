@@ -4,3 +4,4 @@ resources:
   - priority-classes.yaml
   - limits.yaml
   - network-policies.yaml
+  - storage-classes.yaml
