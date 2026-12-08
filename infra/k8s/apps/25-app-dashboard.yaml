@@ -32,7 +32,7 @@ spec:
           enabled: true
         env:
           GITHUB_CLIENT_ID: Iv23lirBO4oEWs1xhBgo
-          GITHUB_APP_SLUG: riffle-mlops-511200-staging
+          GITHUB_APP_SLUG: riffle-staging
           APP_BASE_URL: http://136.68.59.53/app
           DB_POOL_MAX: '5'
           LOKI_URL: http://loki.observability.svc:3100
