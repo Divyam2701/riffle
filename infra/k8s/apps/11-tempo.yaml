@@ -38,6 +38,8 @@ spec:
         persistence:
           enabled: true
           size: 10Gi
+          # HDD, not the SSD default: only the WAL lives here (traces are in GCS); see 10-loki.yaml.
+          storageClassName: standard
   destination:
     server: https://kubernetes.default.svc
     namespace: observability

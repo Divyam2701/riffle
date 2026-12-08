@@ -57,6 +57,10 @@ spec:
             requests:
               cpu: 250m
               memory: 512Mi
+          # HDD, not the SSD default: only scratch lives here (chunks are in GCS), and SSD quota is kept for node boot
+          # disks, so a 300 GB regional quota still fits the training node.
+          persistence:
+            storageClass: standard
         # Without requests Autopilot defaults the sidecar to 500m / 2 GiB.
         sidecar:
           resources:
