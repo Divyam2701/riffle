@@ -19,7 +19,7 @@ spec:
         name: intake
         image:
           repository: us-east4-docker.pkg.dev/mlops-511200/riffle-staging/intake
-          tag: sha-2c2efbf6bff0
+          tag: sha-362fdc11006e
         # Distroless names its user (nonroot); runAsNonRoot needs the number.
         runAsUser: 65532
         priorityClassName: riffle-serving

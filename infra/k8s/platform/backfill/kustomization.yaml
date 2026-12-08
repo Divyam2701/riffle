@@ -5,4 +5,4 @@ resources:
 images:
   - name: pr-miner
     newName: us-east4-docker.pkg.dev/mlops-511200/riffle-staging/pr-miner
-    newTag: sha-2c2efbf6bff0
+    newTag: sha-362fdc11006e

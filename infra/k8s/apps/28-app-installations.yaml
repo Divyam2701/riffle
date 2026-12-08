@@ -20,7 +20,7 @@ spec:
         serviceAccount: app-github
         image:
           repository: us-east4-docker.pkg.dev/mlops-511200/riffle-staging/app
-          tag: sha-2c2efbf6bff0
+          tag: sha-362fdc11006e
         args: ["worker.mjs"]
         runAsUser: 65532
         priorityClassName: riffle-serving

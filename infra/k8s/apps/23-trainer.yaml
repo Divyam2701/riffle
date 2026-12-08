@@ -19,7 +19,7 @@ spec:
         name: trainer
         image:
           repository: us-east4-docker.pkg.dev/mlops-511200/riffle-staging/outcome-trainer
-          tag: sha-2c2efbf6bff0
+          tag: sha-362fdc11006e
         replicas: 0
         runAsUser: 10002            # the image's user riffle
         priorityClassName: riffle-batch

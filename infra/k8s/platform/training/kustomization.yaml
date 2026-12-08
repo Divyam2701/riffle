@@ -10,7 +10,7 @@ resources:
 images:
   - name: outcome-training
     newName: us-east4-docker.pkg.dev/mlops-511200/riffle-staging/outcome-training
-    newTag: sha-2c2efbf6bff0
+    newTag: sha-362fdc11006e
   - name: outcome-trainer
     newName: us-east4-docker.pkg.dev/mlops-511200/riffle-staging/outcome-trainer
-    newTag: sha-2c2efbf6bff0
+    newTag: sha-362fdc11006e
